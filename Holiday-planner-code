@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Holiday Planner</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- jQuery -->
+  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+      margin: 0;
+      padding-top: 70px;
+    }
+
+    /* Navbar */
+    .navbar {
+      background-color: rgba(87, 79, 87, 0.9) !important;
+      backdrop-filter: blur(10px);
+    }
+
+    /* Sections with background images */
+    .planner-section {
+      padding: 80px 0;
+      color: white;
+      text-align: center;
+      position: relative;
+      min-height: 600px;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    #destinationSection {
+      background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80');
+    }
+    #accommodationSection {
+      background-image: url('https://images.unsplash.com/photo-1560347876-aeef00ee58a1?auto=format&fit=crop&w=1600&q=80');
+    }
+    #activitySection {
+      background-image: url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1600&q=80');
+    }
+    #itinerarySection {
+      background-image: url('https://images.unsplash.com/photo-1542831371-d531d36971e6?auto=format&fit=crop&w=1600&q=80');
+    }
+    #budgetSection {
+      background-image: url('https://images.unsplash.com/photo-1605902711622-cfb43c4437d8?auto=format&fit=crop&w=1600&q=80');
+    }
+
+    /* Overlay for text readability (optional for budget section) */
+    .overlay {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.3);
+      z-index: 1;
+    }
+
+    .content {
+      position: relative;
+      z-index: 2;
+    }
+
+    h3 {
+      margin-bottom: 30px;
+      font-size: 2.5rem;
+      font-weight: 700;
+      text-shadow: 2px 2px 5px black;
+    }
+
+    /* Cards */
+    .destination-card, .activity-card {
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+      border-radius: 15px;
+      overflow: hidden;
+    }
+    .destination-card:hover, .activity-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 25px rgba(0,0,0,0.5);
+    }
+
+    /* Table */
+    .itinerary-table th, .itinerary-table td {
+      color: black;
+    }
+
+    /* Budget Tracker */
+    #budgetSection {
+  background-image: url('https://www.grantthornton.in/globalassets/1.-member-firms/india/media/budget-2024/union-budget-2024/1400-658-ub-2024.jpg'); 
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  min-height: 500px;
+  padding: 80px 0;
+  position: relative;
+  color: white;
+  text-align: center;
+}
+
+/* Dark overlay for readability */
+#budgetSection::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.5);
+  z-index: 1;
+}
+
+/* Content sits above overlay */
+#budgetSection .content {
+  position: relative;
+  z-index: 2;
+}
+    #budgetSection .progress {
+      height: 30px;
+      background-color: rgba(0,0,0,0.5); /* dark container for visibility */
+      border-radius: 15px;
+      overflow: hidden;
+      position: relative;
+    }
+    #budgetSection .budget-bar {
+      background-color: #ff6b6b;
+      color: white;
+      font-weight: bold;
+      text-align: center;
+      line-height: 30px;
+      width: 0%;
+      transition: width 1s ease-in-out;
+      position: relative;
+    }
+
+    /* Buttons */
+    button {
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    /* Fade-in animation */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 1s ease-in-out;
+    }
+    .fade-in.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">Holiday Planner</a>
+    </div>
+  </nav>
+
+  <!-- Destination Search -->
+  <section id="destinationSection" class="planner-section fade-in">
+    <div class="overlay"></div>
+    <div class="container content">
+      <h3>Destination Search</h3>
+      <select id="destinationType" class="form-select mb-3 w-50 mx-auto">
+        <option value="beach">Beach</option>
+        <option value="mountains">Mountains</option>
+        <option value="city">City</option>
+      </select>
+      <div id="destinationResults" class="row justify-content-center mt-4"></div>
+    </div>
+  </section>
+
+  <!-- Accommodation & Transport -->
+  <section id="accommodationSection" class="planner-section fade-in">
+    <div class="overlay"></div>
+    <div class="container content">
+      <h3>Accommodation & Transport</h3>
+      <div class="row justify-content-center">
+        <div class="col-md-4 mb-3">
+          <label>Select Hotel:</label>
+          <select id="hotel" class="form-select">
+            <option value="100">Hotel A - $100/night</option>
+            <option value="150">Hotel B - $150/night</option>
+            <option value="200">Hotel C - $200/night</option>
+          </select>
+        </div>
+        <div class="col-md-4 mb-3">
+          <label>Select Transport:</label>
+          <select id="transport" class="form-select">
+            <option value="200">Flight - $200</option>
+            <option value="50">Bus - $50</option>
+            <option value="100">Train - $100</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Activity Planner -->
+  <section id="activitySection" class="planner-section fade-in">
+    <div class="overlay"></div>
+    <div class="container content">
+      <h3>Activity Planner</h3>
+      <div id="activityResults" class="row justify-content-center mt-4"></div>
+    </div>
+  </section>
+
+  <!-- Trip Itinerary -->
+  <section id="itinerarySection" class="planner-section fade-in">
+    <div class="overlay"></div>
+    <div class="container content">
+      <h3>Trip Itinerary</h3>
+      <div class="row mb-3 justify-content-center">
+        <div class="col-md-3 mb-2">
+          <input type="date" id="tripDate" class="form-control">
+        </div>
+        <div class="col-md-3 mb-2">
+          <input type="text" id="tripActivity" class="form-control" placeholder="Enter activity">
+        </div>
+        <div class="col-md-2 mb-2">
+          <button class="btn btn-success w-100" id="addItinerary">Add</button>
+        </div>
+      </div>
+      <table class="table table-striped itinerary-table bg-light rounded">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Activity</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="itineraryList"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Budget Tracker -->
+  <section id="budgetSection" class="planner-section fade-in">
+    <div class="container content">
+      <h3>Budget Tracker</h3>
+      <div class="progress mb-3 w-50 mx-auto">
+        <div class="budget-bar" id="budgetBar">$0</div>
+      </div>
+      <button class="btn btn-warning" id="calculateBudget">Calculate Budget</button>
+    </div>
+  </section>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Custom JS -->
+  <script>
+    // Fade-in animation on scroll
+    function fadeInSections() {
+      $('.fade-in').each(function() {
+        let top = $(this).offset().top;
+        let scroll = $(window).scrollTop();
+        let height = $(window).height();
+        if (scroll + height > top + 100) {
+          $(this).addClass('show');
+        }
+      });
+    }
+    $(window).on('scroll load', fadeInSections);
+
+    const destinations = {
+      beach: [
+        {name: "Maldives", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3ewpjgA1rFHfqcOjDzWIk3XrBeFy9GIpJBQ&s"},
+        {name: "Bali", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTM3-_9dEXDBwQSNGP38rnAqXT3hX0QWMhFhQ&s"},
+        {name: "Phuket", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR0casb5S-xDwuZGTKalFB46PaNN4GHpZP6kw&s"}
+      ],
+      mountains: [
+        {name: "Swiss Alps", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSygsElx6A4bKZVAUSTyuAn-u2KY_dGBzfA3A&s"},
+        {name: "Rocky Mountains", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwqong3IbXrYCqCVte2jakb4HFzdmgUAVXJw&s"},
+        {name: "Himalayas", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSvg_F_78y7j0QDUvDRqHvrhloD-zy2W3bUnQ&s"}
+      ],
+      city: [
+        {name: "New York", img: "https://plus.unsplash.com/premium_photo-1714051660720-888e8454a021?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8bmV3JTIweW9ya3xlbnwwfHwwfHx8MA%3D%3D"},
+        {name: "Paris", img: "https://res.cloudinary.com/dtljonz0f/image/upload/c_auto,ar_4:3,w_3840,g_auto/f_auto/q_auto/v1/shutterstock_2118458942_ss_non-editorial_jnjpwq?_a=BAVAZGE70"},
+        {name: "Tokyo", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS8T65Uo1laywFZIqKM3sspog91cu5LF-fT8g&s"}
+      ]
+    };
+
+    const activities = [
+      {name: "Sightseeing", cost: 50, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgncvPl0lJOA6igESYtvd8OJuoE1_AeWYumg&s"},
+      {name: "Adventure Sports", cost: 100, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT0jYzGU7FokhULwTuCUNI8m1xfLdVtCPz7Ug&s"},
+      {name: "Museum Visit", cost: 30, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSEHJ788bYkTfMLzRsh_OPxP6XLIJf65bkkbw&s"}
+    ];
+
+    // Display destinations
+    function showDestinations(type) {
+      const destList = destinations[type].map(d => `
+        <div class="col-md-4 mb-3">
+          <div class="card destination-card">
+            <img src="${d.img}" class="card-img-top" alt="${d.name}">
+            <div class="card-body text-center">
+              <h5 class="card-title">${d.name}</h5>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      $('#destinationResults').html(destList);
+    }
+
+    // Display activities
+    function showActivities() {
+      const actList = activities.map((a, index) => `
+        <div class="col-md-4 mb-3">
+          <div class="card activity-card p-2">
+            <img src="${a.img}" class="card-img-top" alt="${a.name}">
+            <div class="card-body text-center">
+              <h6>${a.name} - $${a.cost}</h6>
+              <input type="checkbox" class="activity-checkbox" data-cost="${a.cost}"> Add
+            </div>
+          </div>
+        </div>
+      `).join('');
+      $('#activityResults').html(actList);
+    }
+
+    // Initial display
+    showDestinations('beach');
+    showActivities();
+
+    $('#destinationType').change(function() {
+      showDestinations($(this).val());
+    });
+
+    $('#addItinerary').click(function() {
+      const date = $('#tripDate').val();
+      const activity = $('#tripActivity').val();
+      if (date && activity) {
+        $('#itineraryList').append(`
+          <tr>
+            <td>${date}</td>
+            <td>${activity}</td>
+            <td><button class="btn btn-sm btn-danger delete-btn">Delete</button></td>
+          </tr>
+        `);
+        $('#tripDate').val('');
+        $('#tripActivity').val('');
+      } else {
+        alert('Please enter both date and activity!');
+      }
+    });
+
+    $(document).on('click', '.delete-btn', function() {
+      $(this).closest('tr').remove();
+    });
+
+    $('#calculateBudget').click(function() {
+      let total = 0;
+      total += parseFloat($('#hotel').val());
+      total += parseFloat($('#transport').val());
+      $('.activity-checkbox:checked').each(function() {
+        total += parseFloat($(this).data('cost'));
+      });
+      const percentage = Math.min(total, 1000)/1000*100;
+      $('#budgetBar').css('width', percentage + '%').text('$' + total);
+    });
+  </script>
+
+</body>
+</html>
